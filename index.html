@@ -227,7 +227,6 @@
       background: #ECEFF3;
     }
 
-    /* Floating Chat Launcher */
     .chat-launcher {
       position: fixed;
       bottom: 24px;
@@ -260,7 +259,6 @@
       border-radius: 50%;
     }
 
-    /* Chat Window */
     .chat-window {
       position: fixed;
       bottom: 86px;
@@ -381,7 +379,6 @@
       color: var(--white);
     }
 
-    /* Live Typing Bar at Bottom of Chat */
     .chat-input-bar {
       display: flex;
       gap: 8px;
@@ -418,7 +415,6 @@
       background: var(--obt-orange-hover);
     }
 
-    /* Summary & Lead Form inside Chat */
     .summary-card {
       background: #FFF7F4;
       border: 1px solid #FAD3C6;
@@ -481,7 +477,7 @@
   <main>
     <section class="hero">
       <h1>Charlotte's Web Design, Custom Software & AI Partner</h1>
-      <p>Click the orange <strong>AI Project Advisor</strong> bubble in the bottom-right corner to test the interactive lead-scoping assistant—or use the switcher below to preview a custom AI receptionist for any client.</p>
+      <p>Click the orange <strong>AI Project Advisor</strong> bubble in the bottom-right corner to test the interactive lead-scoping assistant, or use the switcher below to preview a custom AI receptionist for any client.</p>
     </section>
 
     <div class="stats-grid">
@@ -566,6 +562,8 @@
   </div>
 
   <script>
+    const WEB3FORMS_ACCESS_KEY = "3ace0b6b-bea7-4379-aaaa-4cfca8a12b81";
+
     const chatWindow = document.getElementById("chatWindow");
     const chatBody = document.getElementById("chatBody");
     const chatTitle = document.getElementById("chatTitle");
@@ -574,7 +572,7 @@
     const activeModeBadge = document.getElementById("activeModeBadge");
     const userTextInput = document.getElementById("userTextInput");
 
-    let currentMode = "obt"; // "obt" or "client"
+    let currentMode = "obt";
     let clientConfig = { name: "", industry: "healthcare" };
     let selections = { service: "", detail: "", industry: "" };
     let awaitingClientAction = "";
@@ -625,7 +623,6 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
-    /* ================= LIVE TYPING HANDLER ================= */
     function handleTypedMessage() {
       const raw = userTextInput.value.trim();
       if (!raw) return;
@@ -693,7 +690,6 @@
       }
     }
 
-    /* ================= OBT ADVISOR FLOW ================= */
     function startOBTFlow() {
       selections = { service: "", detail: "", industry: "" };
       addBotMessage("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>Click a service below or type any question at the bottom:");
@@ -785,7 +781,7 @@
             <input type="text" id="leadName" placeholder="Your Name" />
             <input type="email" id="leadEmail" placeholder="Email Address" />
             <input type="tel" id="leadPhone" placeholder="Phone Number (Optional)" />
-            <button class="btn-primary" style="width:100%; padding:10px;" onclick="generateProjectBrief()">Generate Brief for Vish</button>
+            <button class="btn-primary" id="submitLeadBtn" style="width:100%; padding:10px;" onclick="sendLiveProjectBrief()">Send Brief to Vish</button>
           </div>
           <div id="briefResult"></div>
         </div>
@@ -793,10 +789,11 @@
       addBotMessage(summaryHtml);
     }
 
-    function generateProjectBrief() {
+    async function sendLiveProjectBrief() {
       const name = document.getElementById("leadName").value.trim() || "Prospective Client";
       const email = document.getElementById("leadEmail").value.trim() || "Not provided";
       const phone = document.getElementById("leadPhone").value.trim() || "Not provided";
+      const btn = document.getElementById("submitLeadBtn");
 
       const briefText =
 `ONE BRICK TECH — AI ADVISOR LEAD BRIEF
@@ -809,11 +806,43 @@ Service:  ${selections.service}
 Scope:    ${selections.detail}
 Next Step: Free 15-Min Discovery Call`;
 
+      let liveSentStatus = "";
+
+      if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY !== "YOUR_WEB3FORMS_KEY_HERE") {
+        btn.textContent = "Sending...";
+        btn.disabled = true;
+        try {
+          const res = await fetch("https://web3forms.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `New OBT AI Lead: ${name} (${selections.service})`,
+              from_name: "OBT AI Project Advisor",
+              message: briefText
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            liveSentStatus = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✅ Sent directly to inbox in real time!</p>`;
+          } else {
+            liveSentStatus = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready!</p>`;
+          }
+        } catch (err) {
+          liveSentStatus = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready!</p>`;
+        }
+      } else {
+        liveSentStatus = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Generated!</p>`;
+      }
+
+      const mailtoLink = `mailto:info@onebricktech.com{encodeURIComponent("New Project Inquiry: " + selections.service)}&body=${encodeURIComponent(briefText)}`;
+
       document.getElementById("leadFormBox").style.display = "none";
       document.getElementById("briefResult").innerHTML = `
-        <p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready for Vish!</p>
+        ${liveSentStatus}
         <div class="brief-output" id="briefText">${briefText}</div>
         <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="copyBrief()">Copy Brief to Clipboard</button>
+        <a href="${mailtoLink}" style="display:block; text-align:center; margin-top:8px; font-size:0.8rem; color:#F25C2A; font-weight:700; text-decoration:none;">Open in Email App →</a>
       `;
       chatBody.scrollTop = chatBody.scrollHeight;
     }
@@ -824,7 +853,6 @@ Next Step: Free 15-Min Discovery Call`;
       alert("Project Brief copied! Ready to paste into email or CRM.");
     }
 
-    /* ================= CLIENT DEMO COSTUME SWITCHER ================= */
     function activateClientDemo() {
       const nameInput = document.getElementById("prospectName").value.trim();
       const industryInput = document.getElementById("prospectIndustry").value;
