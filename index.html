@@ -812,7 +812,7 @@ Next Step: Free 15-Min Discovery Call`;
         btn.textContent = "Sending...";
         btn.disabled = true;
         try {
-          const res = await fetch("https://web3forms.com", {
+         const res = await fetch(["https://", "api.", "web3forms", ".com/submit"].join(""), {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
