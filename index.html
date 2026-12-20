@@ -31,7 +31,6 @@
       flex-direction: column;
     }
 
-    /* Top Header */
     header {
       border-bottom: 1px solid var(--obt-border);
       padding: 16px 24px;
@@ -72,7 +71,6 @@
       border: 1px solid #FAD3C6;
     }
 
-    /* Main Container */
     main {
       max-width: 960px;
       margin: 0 auto;
@@ -99,7 +97,6 @@
       font-size: 1.05rem;
     }
 
-    /* Stats Strip */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -128,7 +125,6 @@
       font-weight: 600;
     }
 
-    /* Client Demo Switcher Box */
     .switcher-box {
       background: var(--obt-bg-light);
       border: 1px solid var(--obt-border);
@@ -231,7 +227,7 @@
       background: #ECEFF3;
     }
 
-    /* Floating Chat Bubble */
+    /* Floating Chat Launcher */
     .chat-launcher {
       position: fixed;
       bottom: 24px;
@@ -269,9 +265,9 @@
       position: fixed;
       bottom: 86px;
       right: 24px;
-      width: 380px;
+      width: 390px;
       max-width: calc(100vw - 32px);
-      height: 540px;
+      height: 570px;
       max-height: calc(100vh - 110px);
       background: var(--white);
       border-radius: 18px;
@@ -290,7 +286,7 @@
     .chat-header {
       background: var(--obt-dark);
       color: var(--white);
-      padding: 16px 18px;
+      padding: 15px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -383,6 +379,43 @@
     .option-btn:hover {
       background: var(--obt-orange);
       color: var(--white);
+    }
+
+    /* Live Typing Bar at Bottom of Chat */
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: var(--white);
+      border-top: 1px solid var(--obt-border);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--obt-border);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .chat-input-bar input:focus {
+      border-color: var(--obt-orange);
+    }
+
+    .send-btn {
+      background: var(--obt-orange);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .send-btn:hover {
+      background: var(--obt-orange-hover);
     }
 
     /* Summary & Lead Form inside Chat */
@@ -522,7 +555,14 @@
         <button class="icon-btn" onclick="toggleChat()">✕</button>
       </div>
     </div>
+
     <div class="chat-body" id="chatBody"></div>
+
+    <!-- Live Typing Input -->
+    <div class="chat-input-bar">
+      <input type="text" id="userTextInput" placeholder="Ask a question or type a reply..." onkeydown="if(event.key==='Enter') handleTypedMessage()" />
+      <button class="send-btn" onclick="handleTypedMessage()">Send</button>
+    </div>
   </div>
 
   <script>
@@ -532,10 +572,12 @@
     const chatSubtitle = document.getElementById("chatSubtitle");
     const launcherLabel = document.getElementById("launcherLabel");
     const activeModeBadge = document.getElementById("activeModeBadge");
+    const userTextInput = document.getElementById("userTextInput");
 
     let currentMode = "obt"; // "obt" or "client"
     let clientConfig = { name: "", industry: "healthcare" };
     let selections = { service: "", detail: "", industry: "" };
+    let awaitingClientAction = "";
 
     function toggleChat() {
       chatWindow.classList.toggle("open");
@@ -560,7 +602,12 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
+    function clearOldOptions() {
+      document.querySelectorAll(".options-wrap").forEach(el => el.remove());
+    }
+
     function addOptions(options) {
+      clearOldOptions();
       const wrap = document.createElement("div");
       wrap.className = "options-wrap";
       options.forEach(opt => {
@@ -578,10 +625,78 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
+    /* ================= LIVE TYPING HANDLER ================= */
+    function handleTypedMessage() {
+      const raw = userTextInput.value.trim();
+      if (!raw) return;
+      userTextInput.value = "";
+      clearOldOptions();
+      addUserMessage(raw);
+
+      const lower = raw.toLowerCase();
+
+      if (currentMode === "client") {
+        handleClientTypedReply(raw, lower);
+      } else {
+        handleOBTTypedReply(lower);
+      }
+    }
+
+    function handleOBTTypedReply(lower) {
+      if (lower.includes("price") || lower.includes("cost") || lower.includes("much")) {
+        addBotMessage("Here are One Brick Tech's transparent starting ranges:<br>• <strong>Starter Website:</strong> $3,500 (2–3 weeks)<br>• <strong>Pro Website:</strong> $6,000 (4–6 weeks)<br>• <strong>Local SEO:</strong> $750–$3,000+/mo (no long-term contracts)<br>• <strong>Managed Hosting:</strong> $25/mo+<br>• <strong>Custom Software / EMR / Apps:</strong> $10k–$200k+ (you own the code 100%).");
+      } else if (lower.includes("host") || lower.includes("uptime") || lower.includes("backup")) {
+        addBotMessage("Our Managed Web Hosting starts at <strong>$25/month</strong> and includes automatic daily backups, 24/7 security monitoring, and a <strong>99.9% uptime guarantee</strong>.");
+      } else if (lower.includes("seo") || lower.includes("google") || lower.includes("rank")) {
+        addBotMessage("We offer a <strong>$500 One-Time SEO Audit</strong> and monthly plans starting at <strong>$750/mo</strong> with no long-term contracts. Initial movement typically shows in 30–60 days!");
+      } else if (lower.includes("location") || lower.includes("where") || lower.includes("phone") || lower.includes("contact")) {
+        addBotMessage("We're located at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC</strong> (serving Charlotte & nationwide). Call Vish anytime at <strong>704-584-9033</strong> or email <strong>info@onebricktech.com</strong>.");
+      } else {
+        addBotMessage("Great question! Pick one of the options below so I can tailor an exact recommendation and timeline for you:");
+      }
+      addOptions([
+        { label: "Build or Fix a Website", action: () => handleOBTService("Web Design") },
+        { label: "Rank Higher on Google (SEO)", action: () => handleOBTService("SEO Services") },
+        { label: "Custom Software, App, or AI", action: () => handleOBTService("Custom Software & AI") }
+      ]);
+    }
+
+    function handleClientTypedReply(raw, lower) {
+      const biz = clientConfig.name;
+
+      if (awaitingClientAction === "booking") {
+        awaitingClientAction = "";
+        addBotMessage(`Awesome! I've penciled in your request for <strong>"${raw}"</strong> at <strong>${biz}</strong>. What's the best phone number or email for our front desk to confirm?`);
+        awaitingClientAction = "contact";
+        return;
+      }
+
+      if (awaitingClientAction === "contact") {
+        awaitingClientAction = "";
+        addBotMessage(`All set! ✅ Our team at <strong>${biz}</strong> has your info (<strong>${raw}</strong>) and will reach out shortly.<br><br><span style="font-size:0.78rem; color:#F25C2A; font-weight:700;">✨ Live Demo powered by One Brick Tech AI</span>`);
+        addOptions([{ label: "← Back to Main Menu", action: () => restartChat() }]);
+        return;
+      }
+
+      if (lower.includes("book") || lower.includes("appointment") || lower.includes("schedule")) {
+        awaitingClientAction = "booking";
+        addBotMessage(`I can help schedule that at <strong>${biz}</strong>! What day and time works best for you?`);
+      } else if (lower.includes("hour") || lower.includes("open") || lower.includes("where") || lower.includes("location")) {
+        addBotMessage(`<strong>${biz}</strong> is open Monday–Friday from 8:00 AM to 5:00 PM. Would you like to book a visit or ask another question?`);
+        addOptions([
+          { label: "Book an Appointment", action: () => startBookingStep() },
+          { label: "← Back to Main Menu", action: () => restartChat() }
+        ]);
+      } else {
+        addBotMessage(`Thanks for reaching out to <strong>${biz}</strong>! I can help you right away—choose an option below or type your preferred appointment time:`);
+        startClientDemoButtons();
+      }
+    }
+
     /* ================= OBT ADVISOR FLOW ================= */
     function startOBTFlow() {
       selections = { service: "", detail: "", industry: "" };
-      addBotMessage("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>What can we help your business build or improve today?");
+      addBotMessage("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>Click a service below or type any question at the bottom:");
       addOptions([
         { label: "Build or Fix a Website", action: () => handleOBTService("Web Design") },
         { label: "Rank Higher on Google (SEO)", action: () => handleOBTService("SEO Services") },
@@ -729,6 +844,7 @@ Next Step: Free 15-Min Discovery Call`;
 
     function resetToOBT() {
       currentMode = "obt";
+      awaitingClientAction = "";
       chatTitle.textContent = "OBT AI Project Advisor";
       chatSubtitle.textContent = "Jargon-free project scoping & estimates";
       launcherLabel.textContent = "OBT AI Project Advisor";
@@ -739,45 +855,88 @@ Next Step: Free 15-Min Discovery Call`;
       }
     }
 
-    function startClientDemoFlow() {
-      const biz = clientConfig.name;
-      addBotMessage(`Hi there! 👋 Welcome to <strong>${biz}</strong>. I'm your virtual assistant. How can I help you today?`);
+    function startBookingStep() {
+      awaitingClientAction = "booking";
+      addBotMessage(`I can help schedule your visit at <strong>${clientConfig.name}</strong>! Type your preferred day & time below (or pick a quick slot):`);
+      addOptions([
+        { label: "Tomorrow Morning (9:00 AM – 11:00 AM)", action: () => { awaitingClientAction = "contact"; addBotMessage("Got it—Tomorrow Morning! Type your name & phone number below so our front desk can confirm:"); } },
+        { label: "This Thursday Afternoon (2:00 PM – 4:00 PM)", action: () => { awaitingClientAction = "contact"; addBotMessage("Got it—Thursday Afternoon! Type your name & phone number below so our front desk can confirm:"); } }
+      ]);
+    }
 
+    function startClientDemoButtons() {
+      const biz = clientConfig.name;
       if (clientConfig.industry === "healthcare") {
         addOptions([
-          { label: "Book an Appointment", action: () => clientReply("I can help schedule your visit at " + biz + "! Would you prefer a morning or afternoon appointment this week?") },
-          { label: "Insurance & New Patient Forms", action: () => clientReply(biz + " accepts most major insurance plans. I can text you our digital new-patient intake link right now so you skip the waiting room clipboard!") },
-          { label: "Office Hours & Location", action: () => clientReply("We're open Monday–Friday, 8:00 AM – 5:00 PM. Want me to send directions straight to your phone?") }
+          { label: "Book an Appointment", action: () => startBookingStep() },
+          { label: "Insurance & New Patient Forms", action: () => {
+            awaitingClientAction = "contact";
+            addBotMessage(`${biz} accepts most major insurance plans! Type your mobile number below and I'll text you our digital new-patient intake link so you skip the waiting room clipboard:`);
+          }},
+          { label: "Office Hours & Location", action: () => {
+            addBotMessage("We're open Monday–Friday, 8:00 AM – 5:00 PM. Want to grab an appointment slot while you're here?");
+            addOptions([
+              { label: "Yes, Book an Appointment", action: () => startBookingStep() },
+              { label: "← Back to Menu", action: () => restartChat() }
+            ]);
+          }}
         ]);
       } else if (clientConfig.industry === "hvac") {
         addOptions([
-          { label: "Request Emergency Service", action: () => clientReply("Our on-call dispatch team at " + biz + " responds 24/7. Drop your zip code and phone number and a technician will call within 15 minutes.") },
-          { label: "Get a Free System Estimate", action: () => clientReply("We offer free, no-pressure on-site estimates! Let's grab your name and address to lock in a time window.") },
-          { label: "Seasonal Tune-Up Specials", action: () => clientReply("Ask about our $89 seasonal inspection & tune-up package to keep your system running at peak efficiency!") }
+          { label: "Request Emergency Service", action: () => {
+            awaitingClientAction = "contact";
+            addBotMessage(`Our on-call dispatch team at ${biz} responds 24/7. Type your zip code and phone number below and a technician will call within 15 minutes:`);
+          }},
+          { label: "Get a Free System Estimate", action: () => startBookingStep() },
+          { label: "Seasonal Tune-Up Specials", action: () => {
+            addBotMessage("We're currently running an $89 seasonal inspection & tune-up special! Want to reserve a time?");
+            addOptions([
+              { label: "Book $89 Tune-Up", action: () => startBookingStep() },
+              { label: "← Back to Menu", action: () => restartChat() }
+            ]);
+          }}
         ]);
       } else if (clientConfig.industry === "retail") {
         addOptions([
-          { label: "Track My Order", action: () => clientReply("Enter your order number and email address, and I'll pull up your live shipping status immediately.") },
-          { label: "Store Hours & Pickup", action: () => clientReply(biz + " offers free same-day in-store pickup on online orders placed before 4:00 PM!") },
-          { label: "Return & Exchange Policy", action: () => clientReply("We offer hassle-free 30-day returns and exchanges on all unworn/unused items with receipt.") }
+          { label: "Track My Order", action: () => {
+            awaitingClientAction = "contact";
+            addBotMessage("Type your order number or email address below and I'll pull up your live shipping status:");
+          }},
+          { label: "Store Hours & Same-Day Pickup", action: () => {
+            addBotMessage(`${biz} offers free same-day in-store pickup on online orders placed before 4:00 PM!`);
+            addOptions([{ label: "← Back to Menu", action: () => restartChat() }]);
+          }},
+          { label: "Return & Exchange Policy", action: () => {
+            addBotMessage("We offer hassle-free 30-day returns and exchanges on all unworn/unused items with receipt.");
+            addOptions([{ label: "← Back to Menu", action: () => restartChat() }]);
+          }}
         ]);
       } else {
         addOptions([
-          { label: "Schedule a Free Consultation", action: () => clientReply("I'd be glad to connect you with a specialist at " + biz + ". Share your name and best callback number to reserve a 15-minute intro call.") },
-          { label: "Practice Areas & Services", action: () => clientReply(biz + " provides tailored advisory and representation. Select a time to speak directly with our team.") },
-          { label: "Client Portal / Document Upload", action: () => clientReply("Existing clients can securely upload documents 24/7 through our encrypted client portal.") }
+          { label: "Schedule a Free Consultation", action: () => startBookingStep() },
+          { label: "Practice Areas & Services", action: () => {
+            addBotMessage(`${biz} provides tailored advisory and representation. Would you like to schedule a 15-minute intro call?`);
+            addOptions([
+              { label: "Schedule Intro Call", action: () => startBookingStep() },
+              { label: "← Back to Menu", action: () => restartChat() }
+            ]);
+          }},
+          { label: "Client Portal / Document Upload", action: () => {
+            addBotMessage("Existing clients can securely upload documents 24/7 through our encrypted client portal.");
+            addOptions([{ label: "← Back to Menu", action: () => restartChat() }]);
+          }}
         ]);
       }
     }
 
-    function clientReply(text) {
-      addBotMessage(text + `<br><br><span style="font-size:0.78rem; color:#F25C2A; font-weight:700;">✨ Live Demo powered by One Brick Tech AI</span>`);
-      addOptions([
-        { label: "← Back to Menu", action: () => restartChat() }
-      ]);
+    function startClientDemoFlow() {
+      awaitingClientAction = "";
+      addBotMessage(`Hi there! 👋 Welcome to <strong>${clientConfig.name}</strong>. I'm your virtual assistant—click an option or type a message below:`);
+      startClientDemoButtons();
     }
 
     function restartChat() {
+      awaitingClientAction = "";
       chatBody.innerHTML = "";
       if (currentMode === "obt") {
         startOBTFlow();
