@@ -267,6 +267,19 @@
     width: 100%;
   }
 
+  #obt-widget-root .obt-call-btn {
+    display: block;
+    text-align: center;
+    background: var(--obt-dark);
+    color: var(--white);
+    padding: 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    margin-top: 8px;
+  }
+
   #obt-widget-root .obt-brief-output {
     background: var(--obt-dark);
     color: #F8FAFC;
@@ -321,12 +334,19 @@
 
 <script>
   (function() {
+    // 1. Swap to Vish's key when deploying on onebricktech.com
     const OBT_WEB3FORMS_KEY = "3ace0b6b-bea7-4379-aaaa-4cfca8a12b81";
+    // 2. Put your cell here to test tap-to-call; swap to "704-584-9033" for Vish
+    const OBT_PHONE_DISPLAY = "704-584-9033";
 
     const win = document.getElementById("obtChatWindow");
     const body = document.getElementById("obtChatBody");
     const input = document.getElementById("obtUserInput");
     let sel = { service: "", detail: "", industry: "" };
+
+    function phoneHref() {
+      return "tel:" + OBT_PHONE_DISPLAY.replace(/\D/g, "");
+    }
 
     window.obtToggleChat = function() {
       win.classList.toggle("open");
@@ -407,8 +427,8 @@
         reply = "Our Managed Web Hosting starts at <strong>$25/month</strong> with automatic backups, security monitoring, a <strong>99.9% uptime guarantee</strong>, and a 30-day money-back guarantee on new hosting plans.";
       } else if (l.includes("seo") || l.includes("google") || l.includes("rank")) {
         reply = "We offer a <strong>$500 One-Time SEO Audit</strong> and monthly plans starting at <strong>$750/mo</strong> with no long-term contracts. Initial movement typically shows in 30–60 days!";
-      } else if (l.includes("location") || l.includes("where") || l.includes("phone") || l.includes("contact") || l.includes("charlotte")) {
-        reply = "We're based at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC</strong> and serve clients across Charlotte and nationwide. Call <strong>704-584-9033</strong> or email <strong>info@onebricktech.com</strong>.";
+      } else if (l.includes("location") || l.includes("where") || l.includes("phone") || l.includes("call") || l.includes("contact") || l.includes("charlotte")) {
+        reply = `We're based at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC</strong> and serve clients across Charlotte and nationwide. Tap to call <a href="${phoneHref()}" style="color:#F25C2A;font-weight:700;">${OBT_PHONE_DISPLAY}</a> or email <strong>info@onebricktech.com</strong>.`;
       }
 
       addBot(reply, [
@@ -500,6 +520,7 @@
             <input type="tel" id="obtLeadPhone" placeholder="Phone Number (Optional)" />
             <button class="obt-submit-btn" id="obtSubmitBtn" onclick="obtSendLead()">Send Brief to Vish</button>
           </div>
+          <a href="${phoneHref()}" class="obt-call-btn">📞 Or Call ${OBT_PHONE_DISPLAY}</a>
           <div id="obtBriefRes"></div>
         </div>
       `);
