@@ -1,1 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Brick Tech | AI Project Advisor & Client Demo</title>
+  <style>
+    :root {
+      --obt-orange: #F25C2A;
+      --obt-orange-hover: #d94b1c;
+      --obt-dark: #1E242B;
+      --obt-gray: #5A6472;
+      --obt-bg-light: #F6F7F9;
+      --obt-border: #E2E6EC;
+      --white: #FFFFFF;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--white);
+      color: var(--obt-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      border-bottom: 1px solid var(--obt-border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--obt-dark);
+    }
+
+    .brand-badge {
+      background: var(--obt-orange);
+      color: var(--white);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pill {
+      background: #FFF1EC;
+      color: var(--obt-orange);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #FAD3C6;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 120px;
+      width: 100%;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: var(--obt-gray);
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--obt-bg-light);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--obt-border);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.6rem;
+      color: var(--obt-orange);
+      font-weight: 800;
+    }
+
+    .stat-card span {
+      font-size: 0.85rem;
+      color: var(--obt-gray);
+      font-weight: 600;
+    }
+
+    /* Client Demo Switcher Box */
+    .switcher-box {
+      background: var(--obt-bg-light);
+      border: 1px solid var(--obt-border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .switcher-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .switcher-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .mode-badge {
+      background: var(--obt-dark);
+      color: var(--white);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .switcher-desc {
+      color: var(--obt-gray);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 700px) {
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--obt-dark);
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--obt-border);
+      font-size: 0.95rem;
+      background: var(--white);
+      color: var(--obt-dark);
+    }
+
+    .btn-primary {
+      background: var(--obt-orange);
+      color: var(--white);
+      border: none;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--obt-orange-hover);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--obt-dark);
+      border: 1px solid var(--obt-border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+
+    .btn-secondary:hover {
+      background: #ECEFF3;
+    }
+
+    /* Floating Chat Bubble */
+    .chat-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--obt-orange);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 25px rgba(242, 92, 42, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .chat-launcher:hover {
+      transform: translateY(-2px);
+      background: var(--obt-orange-hover);
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      background: #4ADE80;
+      border-radius: 50%;
+    }
+
+    /* Chat Window */
+    .chat-window {
+      position: fixed;
+      bottom: 86px;
+      right: 24px;
+      width: 380px;
+      max-width: calc(100vw - 32px);
+      height: 540px;
+      max-height: calc(100vh - 110px);
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+      border: 1px solid var(--obt-border);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1001;
+    }
+
+    .chat-window.open {
+      display: flex;
+    }
+
+    .chat-header {
+      background: var(--obt-dark);
+      color: var(--white);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .chat-header-info p {
+      font-size: 0.75rem;
+      color: #CBD5E1;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: var(--white);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #FAFBFD;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .msg.bot {
+      background: var(--white);
+      color: var(--obt-dark);
+      border: 1px solid var(--obt-border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      background: var(--obt-orange);
+      color: var(--white);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .option-btn {
+      background: var(--white);
+      border: 1.5px solid var(--obt-orange);
+      color: var(--obt-orange);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover {
+      background: var(--obt-orange);
+      color: var(--white);
+    }
+
+    /* Summary & Lead Form inside Chat */
+    .summary-card {
+      background: #FFF7F4;
+      border: 1px solid #FAD3C6;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    .summary-card h4 {
+      color: var(--obt-orange);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .lead-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .lead-form input {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--obt-border);
+      font-size: 0.85rem;
+    }
+
+    .brief-output {
+      background: var(--obt-dark);
+      color: #F8FAFC;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: var(--obt-gray);
+      border-top: 1px solid var(--obt-border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">OBT</span>
+      <span>One Brick Tech</span>
+    </div>
+    <span class="status-pill">AI Project Advisor Prototype</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Charlotte's Web Design, Custom Software & AI Partner</h1>
+      <p>Click the orange <strong>AI Project Advisor</strong> bubble in the bottom-right corner to test the interactive lead-scoping assistant—or use the switcher below to preview a custom AI receptionist for any client.</p>
+    </section>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <strong>15+</strong>
+        <span>Years of Mastery</span>
+      </div>
+      <div class="stat-card">
+        <strong>500+</strong>
+        <span>Foundations Built</span>
+      </div>
+      <div class="stat-card">
+        <strong>99.99%</strong>
+        <span>System Uptime</span>
+      </div>
+      <div class="stat-card">
+        <strong>5.0 / 5</strong>
+        <span>40 Google Reviews</span>
+      </div>
+    </div>
+
+    <section class="switcher-box">
+      <div class="switcher-header">
+        <h2>2-in-1 Client Sales Demo Switcher</h2>
+        <span class="mode-badge" id="activeModeBadge">Active: One Brick Tech Advisor</span>
+      </div>
+      <p class="switcher-desc">
+        <strong>Sales Call Mode:</strong> Enter any local prospect's name and industry below to instantly transform the bottom-right chat bubble into a working AI Receptionist demo for their business.
+      </p>
+
+      <div class="controls-row">
+        <div class="input-group">
+          <label for="prospectName">Prospect Business Name</label>
+          <input type="text" id="prospectName" placeholder="e.g., Davidson Family Dental" />
+        </div>
+        <div class="input-group">
+          <label for="prospectIndustry">Business Industry</label>
+          <select id="prospectIndustry">
+            <option value="healthcare">Healthcare / Dental Clinic</option>
+            <option value="hvac">Home Services / HVAC & Plumbing</option>
+            <option value="retail">Retail / Local eCommerce</option>
+            <option value="legal">Legal / Financial Services</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="activateClientDemo()">Preview Client Bot</button>
+      </div>
+
+      <button class="btn-secondary" onclick="resetToOBT()">Reset to One Brick Tech Advisor</button>
+    </section>
+  </main>
+
+  <footer>
+    One Brick Tech • 9820 Northcross Center Ct, Ste 203, Huntersville, NC 28078 • 704-584-9033 • info@onebricktech.com
+  </footer>
+
+  <!-- Floating Chat Launcher -->
+  <button class="chat-launcher" onclick="toggleChat()">
+    <span class="pulse-dot"></span>
+    <span id="launcherLabel">OBT AI Project Advisor</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <h3 id="chatTitle">OBT AI Project Advisor</h3>
+        <p id="chatSubtitle">Jargon-free project scoping & estimates</p>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn" onclick="restartChat()">Restart</button>
+        <button class="icon-btn" onclick="toggleChat()">✕</button>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+  </div>
+
+  <script>
+    const chatWindow = document.getElementById("chatWindow");
+    const chatBody = document.getElementById("chatBody");
+    const chatTitle = document.getElementById("chatTitle");
+    const chatSubtitle = document.getElementById("chatSubtitle");
+    const launcherLabel = document.getElementById("launcherLabel");
+    const activeModeBadge = document.getElementById("activeModeBadge");
+
+    let currentMode = "obt"; // "obt" or "client"
+    let clientConfig = { name: "", industry: "healthcare" };
+    let selections = { service: "", detail: "", industry: "" };
+
+    function toggleChat() {
+      chatWindow.classList.toggle("open");
+      if (chatWindow.classList.contains("open") && chatBody.innerHTML.trim() === "") {
+        restartChat();
+      }
+    }
+
+    function addBotMessage(html) {
+      const div = document.createElement("div");
+      div.className = "msg bot";
+      div.innerHTML = html;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function addOptions(options) {
+      const wrap = document.createElement("div");
+      wrap.className = "options-wrap";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          wrap.remove();
+          addUserMessage(opt.label);
+          opt.action();
+        };
+        wrap.appendChild(btn);
+      });
+      chatBody.appendChild(wrap);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    /* ================= OBT ADVISOR FLOW ================= */
+    function startOBTFlow() {
+      selections = { service: "", detail: "", industry: "" };
+      addBotMessage("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>What can we help your business build or improve today?");
+      addOptions([
+        { label: "Build or Fix a Website", action: () => handleOBTService("Web Design") },
+        { label: "Rank Higher on Google (SEO)", action: () => handleOBTService("SEO Services") },
+        { label: "Custom Software, App, or AI", action: () => handleOBTService("Custom Software & AI") },
+        { label: "Google / Meta Ads", action: () => handleOBTService("Paid Ads (PPC)") },
+        { label: "IT Project Management Consulting", action: () => handleOBTService("IT Project Management") }
+      ]);
+    }
+
+    function handleOBTService(service) {
+      selections.service = service;
+
+      if (service === "Web Design") {
+        addBotMessage("Got it! Which option best describes what you need?");
+        addOptions([
+          { label: "Starter Website (Up to 5 pages)", action: () => handleOBTDetail("Starter Website ($3,500 | 2–3 weeks)") },
+          { label: "Professional Website (Up to 10 pages + Blog/SEO)", action: () => handleOBTDetail("Professional Website ($6,000 | 4–6 weeks)") },
+          { label: "eCommerce Store / Custom Web App", action: () => handleOBTDetail("Custom Web / eCommerce Solution (6–12 weeks)") },
+          { label: "Rescue / Redesign a Messy Existing Site", action: () => handleOBTDetail("Website Rescue & Redesign (3–6 weeks)") }
+        ]);
+      } else if (service === "SEO Services") {
+        addBotMessage("All our SEO plans have <strong>no long-term contracts</strong>. Where would you like to start?");
+        addOptions([
+          { label: "One-Time Comprehensive SEO Audit ($500)", action: () => handleOBTDetail("One-Time SEO Audit ($500)") },
+          { label: "Local SEO Starter (10 keywords)", action: () => handleOBTDetail("Local SEO Starter ($750/mo)") },
+          { label: "Growth SEO (25 keywords + 2 blogs/mo)", action: () => handleOBTDetail("Growth SEO ($1,500/mo)") },
+          { label: "Enterprise Market Domination", action: () => handleOBTDetail("Enterprise SEO ($3,000+/mo)") }
+        ]);
+      } else if (service === "Custom Software & AI") {
+        addBotMessage("We build custom solutions that <strong>you own 100%</strong>—zero ongoing monthly software subscriptions. What are you looking to build?");
+        addOptions([
+          { label: "AI Customer Support Chatbot / Automation", action: () => handleOBTDetail("Custom AI Agent & Workflow Automation") },
+          { label: "Simple iOS / Android Mobile App", action: () => handleOBTDetail("Simple Mobile App ($10k–$25k | 3–4 months)") },
+          { label: "Custom Business App / CRM / Portal", action: () => handleOBTDetail("Custom Business App / CRM ($25k–$75k | 4–8 months)") },
+          { label: "HIPAA-Compliant EMR or Full ERP", action: () => handleOBTDetail("Custom HIPAA EMR / ERP ($75k–$200k | 8–18 months)") }
+        ]);
+      } else if (service === "Paid Ads (PPC)") {
+        addBotMessage("Our targeted Google & Meta ad campaigns focus on measurable leads. What is your main goal?");
+        addOptions([
+          { label: "More local phone calls & bookings", action: () => handleOBTDetail("Local Lead-Gen Ads (Google & Meta)") },
+          { label: "More online store sales", action: () => handleOBTDetail("eCommerce Conversion Campaigns") },
+          { label: "Fix wasted ad spend from a past agency", action: () => handleOBTDetail("Ad Account Audit & Optimization") }
+        ]);
+      } else {
+        addBotMessage("Vish brings 18+ years of PMP & enterprise leadership to stabilize complex projects. What do you need help steering?");
+        addOptions([
+          { label: "ERP / Software Implementation", action: () => handleOBTDetail("ERP / System Integration Leadership") },
+          { label: "Rescuing a Stalled Tech Project", action: () => handleOBTDetail("Project Turnaround & Vendor Management") },
+          { label: "AI Readiness & Roadmap Strategy", action: () => handleOBTDetail("PMI-CPMAI AI Strategy & Governance") }
+        ]);
+      }
+    }
+
+    function handleOBTDetail(detail) {
+      selections.detail = detail;
+      addBotMessage("Last quick question—what industry is your business in?");
+      addOptions([
+        { label: "Healthcare / Medical / Wellness", action: () => showOBTRecommendation("Healthcare & Wellness") },
+        { label: "Retail / eCommerce", action: () => showOBTRecommendation("Retail & eCommerce") },
+        { label: "Home Services / Construction / HVAC", action: () => showOBTRecommendation("Home & Field Services") },
+        { label: "Legal / Financial / Professional", action: () => showOBTRecommendation("Professional & Financial Services") },
+        { label: "Non-Profit / Community / Other", action: () => showOBTRecommendation("Non-Profit / SMB") }
+      ]);
+    }
+
+    function showOBTRecommendation(industry) {
+      selections.industry = industry;
+
+      let proofNote = "Every build includes zero technical debt, mobile responsiveness, and optional Managed Hosting starting at <strong>$25/month</strong> (with automatic backups & 99.9% uptime).";
+      if (industry === "Healthcare & Wellness") {
+        proofNote = "<em>Charlotte Track Record:</em> Our recent HIPAA-compliant custom EMR for a specialty clinic saved <strong>$25,000/year</strong> in software fees and cut patient intake time by <strong>40%</strong>.";
+      } else if (industry === "Home & Field Services") {
+        proofNote = "<em>Charlotte Track Record:</em> Our local SEO helped a Charlotte remodeler rank <strong>#1–3 for 18 key terms</strong>, and our field-service app saved an HVAC team <strong>3 hours/day per technician</strong>.";
+      } else if (industry === "Professional & Financial Services") {
+        proofNote = "<em>Charlotte Track Record:</em> Our local SEO & content strategy helped a Charlotte law firm dominate page-one Google results across their practice areas.";
+      }
+
+      const summaryHtml = `
+        <div class="summary-card">
+          <h4>Recommended OBT Game Plan</h4>
+          <p><strong>Focus:</strong> ${selections.service}</p>
+          <p><strong>Match:</strong> ${selections.detail}</p>
+          <p><strong>Industry:</strong> ${selections.industry}</p>
+          <p style="margin-top:6px; font-size:0.8rem; color:#475569;">${proofNote}</p>
+          <div class="lead-form" id="leadFormBox">
+            <input type="text" id="leadName" placeholder="Your Name" />
+            <input type="email" id="leadEmail" placeholder="Email Address" />
+            <input type="tel" id="leadPhone" placeholder="Phone Number (Optional)" />
+            <button class="btn-primary" style="width:100%; padding:10px;" onclick="generateProjectBrief()">Generate Brief for Vish</button>
+          </div>
+          <div id="briefResult"></div>
+        </div>
+      `;
+      addBotMessage(summaryHtml);
+    }
+
+    function generateProjectBrief() {
+      const name = document.getElementById("leadName").value.trim() || "Prospective Client";
+      const email = document.getElementById("leadEmail").value.trim() || "Not provided";
+      const phone = document.getElementById("leadPhone").value.trim() || "Not provided";
+
+      const briefText =
+`ONE BRICK TECH — AI ADVISOR LEAD BRIEF
+----------------------------------------
+Contact:  ${name}
+Email:    ${email}
+Phone:    ${phone}
+Industry: ${selections.industry}
+Service:  ${selections.service}
+Scope:    ${selections.detail}
+Next Step: Free 15-Min Discovery Call`;
+
+      document.getElementById("leadFormBox").style.display = "none";
+      document.getElementById("briefResult").innerHTML = `
+        <p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready for Vish!</p>
+        <div class="brief-output" id="briefText">${briefText}</div>
+        <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="copyBrief()">Copy Brief to Clipboard</button>
+      `;
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function copyBrief() {
+      const text = document.getElementById("briefText").innerText;
+      navigator.clipboard.writeText(text);
+      alert("Project Brief copied! Ready to paste into email or CRM.");
+    }
+
+    /* ================= CLIENT DEMO COSTUME SWITCHER ================= */
+    function activateClientDemo() {
+      const nameInput = document.getElementById("prospectName").value.trim();
+      const industryInput = document.getElementById("prospectIndustry").value;
+
+      clientConfig.name = nameInput || "Davidson Family Dental";
+      clientConfig.industry = industryInput;
+      currentMode = "client";
+
+      chatTitle.textContent = clientConfig.name + " AI";
+      chatSubtitle.textContent = "24/7 Automated Receptionist (Powered by OBT)";
+      launcherLabel.textContent = "Chat with " + clientConfig.name;
+      activeModeBadge.textContent = "Demo Mode: " + clientConfig.name;
+
+      chatWindow.classList.add("open");
+      restartChat();
+    }
+
+    function resetToOBT() {
+      currentMode = "obt";
+      chatTitle.textContent = "OBT AI Project Advisor";
+      chatSubtitle.textContent = "Jargon-free project scoping & estimates";
+      launcherLabel.textContent = "OBT AI Project Advisor";
+      activeModeBadge.textContent = "Active: One Brick Tech Advisor";
+      document.getElementById("prospectName").value = "";
+      if (chatWindow.classList.contains("open")) {
+        restartChat();
+      }
+    }
+
+    function startClientDemoFlow() {
+      const biz = clientConfig.name;
+      addBotMessage(`Hi there! 👋 Welcome to <strong>${biz}</strong>. I'm your virtual assistant. How can I help you today?`);
+
+      if (clientConfig.industry === "healthcare") {
+        addOptions([
+          { label: "Book an Appointment", action: () => clientReply("I can help schedule your visit at " + biz + "! Would you prefer a morning or afternoon appointment this week?") },
+          { label: "Insurance & New Patient Forms", action: () => clientReply(biz + " accepts most major insurance plans. I can text you our digital new-patient intake link right now so you skip the waiting room clipboard!") },
+          { label: "Office Hours & Location", action: () => clientReply("We're open Monday–Friday, 8:00 AM – 5:00 PM. Want me to send directions straight to your phone?") }
+        ]);
+      } else if (clientConfig.industry === "hvac") {
+        addOptions([
+          { label: "Request Emergency Service", action: () => clientReply("Our on-call dispatch team at " + biz + " responds 24/7. Drop your zip code and phone number and a technician will call within 15 minutes.") },
+          { label: "Get a Free System Estimate", action: () => clientReply("We offer free, no-pressure on-site estimates! Let's grab your name and address to lock in a time window.") },
+          { label: "Seasonal Tune-Up Specials", action: () => clientReply("Ask about our $89 seasonal inspection & tune-up package to keep your system running at peak efficiency!") }
+        ]);
+      } else if (clientConfig.industry === "retail") {
+        addOptions([
+          { label: "Track My Order", action: () => clientReply("Enter your order number and email address, and I'll pull up your live shipping status immediately.") },
+          { label: "Store Hours & Pickup", action: () => clientReply(biz + " offers free same-day in-store pickup on online orders placed before 4:00 PM!") },
+          { label: "Return & Exchange Policy", action: () => clientReply("We offer hassle-free 30-day returns and exchanges on all unworn/unused items with receipt.") }
+        ]);
+      } else {
+        addOptions([
+          { label: "Schedule a Free Consultation", action: () => clientReply("I'd be glad to connect you with a specialist at " + biz + ". Share your name and best callback number to reserve a 15-minute intro call.") },
+          { label: "Practice Areas & Services", action: () => clientReply(biz + " provides tailored advisory and representation. Select a time to speak directly with our team.") },
+          { label: "Client Portal / Document Upload", action: () => clientReply("Existing clients can securely upload documents 24/7 through our encrypted client portal.") }
+        ]);
+      }
+    }
+
+    function clientReply(text) {
+      addBotMessage(text + `<br><br><span style="font-size:0.78rem; color:#F25C2A; font-weight:700;">✨ Live Demo powered by One Brick Tech AI</span>`);
+      addOptions([
+        { label: "← Back to Menu", action: () => restartChat() }
+      ]);
+    }
+
+    function restartChat() {
+      chatBody.innerHTML = "";
+      if (currentMode === "obt") {
+        startOBTFlow();
+      } else {
+        startClientDemoFlow();
+      }
+    }
+  </script>
+</body>
+</html>
