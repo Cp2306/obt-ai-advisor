@@ -52,7 +52,7 @@
     right: 24px;
     width: 390px;
     max-width: calc(100vw - 32px);
-    height: 570px;
+    height: 575px;
     max-height: calc(100vh - 110px);
     background: var(--white);
     border-radius: 18px;
@@ -140,6 +140,33 @@
     align-self: flex-end;
     border-bottom-right-radius: 4px;
     font-weight: 600;
+  }
+
+  #obt-widget-root .obt-typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid var(--obt-border);
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+  }
+
+  #obt-widget-root .obt-typing span {
+    width: 6px;
+    height: 6px;
+    background: #94A3B8;
+    border-radius: 50%;
+    animation: obtBounce 1.2s infinite ease-in-out;
+  }
+
+  #obt-widget-root .obt-typing span:nth-child(2) { animation-delay: 0.2s; }
+  #obt-widget-root .obt-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes obtBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
   }
 
   #obt-widget-root .obt-options-wrap {
@@ -294,8 +321,7 @@
 
 <script>
   (function() {
-    // Replace with info@onebricktech.com Web3Forms key when deploying live
-    const OBT_WEB3FORMS_KEY = "YOUR_OBT_WEB3FORMS_KEY_HERE";
+    const OBT_WEB3FORMS_KEY = "3ace0b6b-bea7-4379-aaaa-4cfca8a12b81";
 
     const win = document.getElementById("obtChatWindow");
     const body = document.getElementById("obtChatBody");
@@ -309,12 +335,26 @@
       }
     };
 
-    function addBot(html) {
+    function addBotInstant(html) {
       const div = document.createElement("div");
       div.className = "obt-msg bot";
       div.innerHTML = html;
       body.appendChild(div);
       body.scrollTop = body.scrollHeight;
+    }
+
+    function addBot(html, opts) {
+      const typing = document.createElement("div");
+      typing.className = "obt-typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
+
+      setTimeout(() => {
+        typing.remove();
+        addBotInstant(html);
+        if (opts && opts.length) addOpts(opts);
+      }, 360);
     }
 
     function addUser(text) {
@@ -352,16 +392,26 @@
       addUser(raw);
       const l = raw.toLowerCase();
 
-      if (l.includes("price") || l.includes("cost") || l.includes("much")) {
-        addBot("Here are One Brick Tech's transparent starting ranges:<br>• <strong>Starter Website:</strong> $3,500 (2–3 weeks)<br>• <strong>Pro Website:</strong> $6,000 (4–6 weeks)<br>• <strong>Local SEO:</strong> $750–$3,000+/mo (no long-term contracts)<br>• <strong>Managed Hosting:</strong> $25/mo+<br>• <strong>Custom Software / EMR / Apps:</strong> $10k–$200k+ (you own the code 100%).");
-      } else if (l.includes("host") || l.includes("uptime") || l.includes("backup")) {
-        addBot("Our Managed Web Hosting starts at <strong>$25/month</strong> and includes automatic daily backups, 24/7 security monitoring, and a <strong>99.9% uptime guarantee</strong>.");
+      let reply = "Great question! Pick one of our core services below so I can recommend an exact package and timeline:";
+      if (l.includes("price") || l.includes("cost") || l.includes("much") || l.includes("quote")) {
+        reply = "Here are One Brick Tech's transparent starting ranges:<br>• <strong>Starter Website:</strong> $3,500 (2–3 weeks)<br>• <strong>Pro Website:</strong> $6,000 (4–6 weeks)<br>• <strong>Local SEO:</strong> $750–$3,000+/mo (no long-term contracts)<br>• <strong>Managed Hosting:</strong> $25/mo+<br>• <strong>Custom Software / EMR / Apps:</strong> $10k–$200k+ (you own the code 100%).";
+      } else if (l.includes("payment") || l.includes("plan") || l.includes("finance") || l.includes("fixed")) {
+        reply = "Yes! Payment plans are available for qualifying web design projects, and we offer <strong>fixed-price quotes</strong> on well-defined custom software builds so there are zero surprises.";
+      } else if (l.includes("edit") || l.includes("update") || l.includes("myself") || l.includes("wordpress")) {
+        reply = "Absolutely—we build on user-friendly platforms like <strong>WordPress</strong> and provide hands-on training so your team can easily update text, images, and pages without needing a developer.";
+      } else if (l.includes("shopify") || l.includes("ecommerce") || l.includes("magento") || l.includes("store")) {
+        reply = "Yes! We build high-conversion online stores using <strong>Shopify, Magento, WooCommerce</strong>, and custom eCommerce architectures with Stripe/PayPal and inventory sync.";
+      } else if (l.includes("hipaa") || l.includes("medical") || l.includes("emr") || l.includes("security")) {
+        reply = "We architect <strong>HIPAA-compliant healthcare software & custom EMRs</strong> with encrypted data, audit trails, and secure cloud hosting—and our clients own 100% of their code with zero monthly licensing fees.";
+      } else if (l.includes("host") || l.includes("uptime") || l.includes("backup") || l.includes("guarantee")) {
+        reply = "Our Managed Web Hosting starts at <strong>$25/month</strong> with automatic backups, security monitoring, a <strong>99.9% uptime guarantee</strong>, and a 30-day money-back guarantee on new hosting plans.";
       } else if (l.includes("seo") || l.includes("google") || l.includes("rank")) {
-        addBot("We offer a <strong>$500 One-Time SEO Audit</strong> and monthly plans starting at <strong>$750/mo</strong> with no long-term contracts.");
-      } else {
-        addBot("Great question! Pick one of our core services below so I can recommend an exact package and timeline:");
+        reply = "We offer a <strong>$500 One-Time SEO Audit</strong> and monthly plans starting at <strong>$750/mo</strong> with no long-term contracts. Initial movement typically shows in 30–60 days!";
+      } else if (l.includes("location") || l.includes("where") || l.includes("phone") || l.includes("contact") || l.includes("charlotte")) {
+        reply = "We're based at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC</strong> and serve clients across Charlotte and nationwide. Call <strong>704-584-9033</strong> or email <strong>info@onebricktech.com</strong>.";
       }
-      addOpts([
+
+      addBot(reply, [
         { label: "Build or Fix a Website", action: () => stepService("Web Design") },
         { label: "Rank Higher on Google (SEO)", action: () => stepService("SEO Services") },
         { label: "Custom Software, App, or AI", action: () => stepService("Custom Software & AI") }
@@ -371,7 +421,7 @@
     window.obtRestartChat = function() {
       body.innerHTML = "";
       sel = { service: "", detail: "", industry: "" };
-      addBot("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>Click a service below or type any question at the bottom:");
+      addBotInstant("Hi! Welcome to <strong>One Brick Tech</strong>. We explain tech in plain English with zero black boxes.<br><br>Click a service below or type any question at the bottom:");
       addOpts([
         { label: "Build or Fix a Website", action: () => stepService("Web Design") },
         { label: "Rank Higher on Google (SEO)", action: () => stepService("SEO Services") },
@@ -384,39 +434,34 @@
     function stepService(svc) {
       sel.service = svc;
       if (svc === "Web Design") {
-        addBot("Got it! Which option best describes what you need?");
-        addOpts([
+        addBot("Got it! Which option best describes what you need?", [
           { label: "Starter Website (Up to 5 pages)", action: () => stepDetail("Starter Website ($3,500 | 2–3 weeks)") },
           { label: "Professional Website (Up to 10 pages + Blog/SEO)", action: () => stepDetail("Professional Website ($6,000 | 4–6 weeks)") },
-          { label: "eCommerce Store / Custom Web App", action: () => stepDetail("Custom Web / eCommerce Solution (6–12 weeks)") },
+          { label: "Shopify / Magento / Custom Web App", action: () => stepDetail("Custom Web / eCommerce Solution (6–12 weeks)") },
           { label: "Rescue / Redesign a Messy Existing Site", action: () => stepDetail("Website Rescue & Redesign (3–6 weeks)") }
         ]);
       } else if (svc === "SEO Services") {
-        addBot("All our SEO plans have <strong>no long-term contracts</strong>. Where would you like to start?");
-        addOpts([
+        addBot("All our SEO plans have <strong>no long-term contracts</strong>. Where would you like to start?", [
           { label: "One-Time Comprehensive SEO Audit ($500)", action: () => stepDetail("One-Time SEO Audit ($500)") },
           { label: "Local SEO Starter (10 keywords)", action: () => stepDetail("Local SEO Starter ($750/mo)") },
           { label: "Growth SEO (25 keywords + 2 blogs/mo)", action: () => stepDetail("Growth SEO ($1,500/mo)") },
           { label: "Enterprise Market Domination", action: () => stepDetail("Enterprise SEO ($3,000+/mo)") }
         ]);
       } else if (svc === "Custom Software & AI") {
-        addBot("We build custom solutions that <strong>you own 100%</strong>—zero ongoing monthly software subscriptions. What are you looking to build?");
-        addOpts([
+        addBot("We build custom solutions that <strong>you own 100%</strong>—zero ongoing monthly software subscriptions. What are you looking to build?", [
           { label: "AI Customer Support Chatbot / Automation", action: () => stepDetail("Custom AI Agent & Workflow Automation") },
           { label: "Simple iOS / Android Mobile App", action: () => stepDetail("Simple Mobile App ($10k–$25k | 3–4 months)") },
           { label: "Custom Business App / CRM / Portal", action: () => stepDetail("Custom Business App / CRM ($25k–$75k | 4–8 months)") },
           { label: "HIPAA-Compliant EMR or Full ERP", action: () => stepDetail("Custom HIPAA EMR / ERP ($75k–$200k | 8–18 months)") }
         ]);
       } else if (svc === "Paid Ads (PPC)") {
-        addBot("Our targeted Google & Meta ad campaigns focus on measurable leads. What is your main goal?");
-        addOpts([
+        addBot("Our targeted Google & Meta ad campaigns focus on measurable leads. What is your main goal?", [
           { label: "More local phone calls & bookings", action: () => stepDetail("Local Lead-Gen Ads (Google & Meta)") },
           { label: "More online store sales", action: () => stepDetail("eCommerce Conversion Campaigns") },
           { label: "Fix wasted ad spend from a past agency", action: () => stepDetail("Ad Account Audit & Optimization") }
         ]);
       } else {
-        addBot("Vish brings 18+ years of PMP & enterprise leadership to stabilize complex projects. What do you need help steering?");
-        addOpts([
+        addBot("Vish brings 18+ years of PMP & enterprise leadership to stabilize complex projects. What do you need help steering?", [
           { label: "ERP / Software Implementation", action: () => stepDetail("ERP / System Integration Leadership") },
           { label: "Rescuing a Stalled Tech Project", action: () => stepDetail("Project Turnaround & Vendor Management") },
           { label: "AI Readiness & Roadmap Strategy", action: () => stepDetail("PMI-CPMAI AI Strategy & Governance") }
@@ -426,8 +471,7 @@
 
     function stepDetail(det) {
       sel.detail = det;
-      addBot("Last quick question—what industry is your business in?");
-      addOpts([
+      addBot("Last quick question—what industry is your business in?", [
         { label: "Healthcare / Medical / Wellness", action: () => showRec("Healthcare & Wellness") },
         { label: "Retail / eCommerce", action: () => showRec("Retail & eCommerce") },
         { label: "Home Services / Construction / HVAC", action: () => showRec("Home & Field Services") },
@@ -454,7 +498,7 @@
             <input type="text" id="obtLeadName" placeholder="Your Name" />
             <input type="email" id="obtLeadEmail" placeholder="Email Address" />
             <input type="tel" id="obtLeadPhone" placeholder="Phone Number (Optional)" />
-            <button class="obt-submit-btn" id="obtSubmitBtn" onclick="obtSendLead()">Send Brief to One Brick Tech</button>
+            <button class="obt-submit-btn" id="obtSubmitBtn" onclick="obtSendLead()">Send Brief to Vish</button>
           </div>
           <div id="obtBriefRes"></div>
         </div>
@@ -495,11 +539,11 @@ Scope:    ${sel.detail}`;
             })
           });
           const d = await r.json();
-          if (d.success) status = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✅ Sent directly to One Brick Tech!</p>`;
+          if (d.success) status = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✅ Sent directly to inbox in real time!</p>`;
         } catch (e) {}
       }
 
-      const mailto = `mailto:info@onebricktech.com{encodeURIComponent("New Project Inquiry: " + sel.service)}&body=${encodeURIComponent(brief)}`;
+      const mailto = "mailto:info@onebricktech.com" + encodeURIComponent("New Project Inquiry: " + sel.service) + "&body=" + encodeURIComponent(brief);
       document.getElementById("obtLeadBox").style.display = "none";
       document.getElementById("obtBriefRes").innerHTML = `
         ${status}
