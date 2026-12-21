@@ -16,6 +16,9 @@
       --pass-bg: #ECFDF5;
       --pass-text: #065F46;
       --pass-border: #A7F3D0;
+      --mid-bg: #FFFBEB;
+      --mid-text: #92400E;
+      --mid-border: #FDE68A;
       --warn-bg: #FEF2F2;
       --warn-text: #991B1B;
       --warn-border: #FECACA;
@@ -197,6 +200,12 @@
       color: var(--pass-text);
     }
 
+    .score-banner.mid {
+      background: var(--mid-bg);
+      border: 1px solid var(--mid-border);
+      color: var(--mid-text);
+    }
+
     .score-banner.warn {
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
@@ -204,7 +213,7 @@
     }
 
     .score-banner h2 {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
     }
 
@@ -239,6 +248,11 @@
     .badge.ok {
       background: var(--pass-bg);
       color: var(--pass-text);
+    }
+
+    .badge.mid {
+      background: var(--mid-bg);
+      color: var(--mid-text);
     }
 
     .badge.fail {
@@ -335,7 +349,7 @@
       <div class="quick-examples">
         <span>Try live lookup:</span>
         <button class="example-chip" onclick="testDomain('onebricktech.com')">onebricktech.com</button>
-        <button class="example-chip" onclick="testDomain('google.com')">google.com</button>
+        <button class="example-chip" onclick="testDomain('summitcoffee.com')">summitcoffee.com</button>
       </div>
 
       <div id="resultsArea"></div>
@@ -399,11 +413,19 @@
         if (dmarcRecord) score += 30;
         if (dmarcEnforced) score += 20;
 
-        const isStrong = score >= 80;
-        const bannerClass = isStrong ? "pass" : "warn";
-        const headline = isStrong
-          ? `Protected (${score}/100) — Strong Anti-Spoofing Setup`
-          : `Action Recommended (${score}/100) — Spoofing Risk Detected`;
+        let bannerClass = "warn";
+        let headline = `Action Recommended (${score}/100) — Spoofing Risk Detected`;
+
+        if (score === 100) {
+          bannerClass = "pass";
+          headline = `Strong SPF & DMARC Configuration (${score}/100)`;
+        } else if (score >= 80) {
+          bannerClass = "mid";
+          headline = `Partial Configuration (${score}/100) — DMARC Not Enforced`;
+        }
+
+        const dmarcBadgeClass = dmarcEnforced ? "ok" : (dmarcRecord ? "mid" : "fail");
+        const dmarcBadgeText = dmarcEnforced ? "ENFORCED" : (dmarcRecord ? "MONITORING ONLY" : "MISSING");
 
         resultsArea.style.display = "block";
         resultsArea.innerHTML = `
@@ -428,7 +450,7 @@
           <div class="check-item">
             <div class="check-top">
               <span class="check-title">2. DMARC Policy (Phishing & Impersonation Shield)</span>
-              <span class="badge ${dmarcEnforced ? "ok" : "fail"}">${dmarcEnforced ? "ENFORCED" : (dmarcRecord ? "MONITORING ONLY" : "MISSING")}</span>
+              <span class="badge ${dmarcBadgeClass}">${dmarcBadgeText}</span>
             </div>
             <p class="check-desc">
               ${dmarcEnforced
