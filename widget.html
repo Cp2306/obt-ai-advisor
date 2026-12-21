@@ -246,6 +246,7 @@
     flex-direction: column;
     gap: 8px;
     margin-top: 10px;
+    position: relative;
   }
 
   #obt-widget-root .obt-lead-form input {
@@ -253,6 +254,15 @@
     border-radius: 8px;
     border: 1px solid var(--obt-border);
     font-size: 0.85rem;
+  }
+
+  #obt-widget-root .obt-hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
 
   #obt-widget-root .obt-submit-btn {
@@ -312,7 +322,7 @@
   </button>
 
   <div class="obt-chat-window" id="obtChatWindow">
-    <div class="chat-header obt-chat-header">
+    <div class="obt-chat-header">
       <div>
         <h3>OBT AI Project Advisor</h3>
         <p>Jargon-free project scoping & estimates</p>
@@ -336,7 +346,7 @@
   (function() {
     // 1. Swap to Vish's key when deploying on onebricktech.com
     const OBT_WEB3FORMS_KEY = "3ace0b6b-bea7-4379-aaaa-4cfca8a12b81";
-    // 2. Office phone number for tap-to-call button
+    // 2. Office phone display & tap-to-call target
     const OBT_PHONE_DISPLAY = "704-584-9033";
 
     const win = document.getElementById("obtChatWindow");
@@ -346,6 +356,126 @@
 
     function phoneHref() {
       return "tel:" + OBT_PHONE_DISPLAY.replace(/\D/g, "");
+    }
+
+    // Comprehensive One Brick Tech Knowledge Base (Weighted Keyword Matcher)
+    const OBT_FAQS = [
+      {
+        keys: ["price", "cost", "much", "quote", "estimate", "rate", "pricing", "afford", "budget", "packages", "tier", "fees"],
+        ans: "Here are One Brick Tech's transparent starting ranges:<br>• <strong>Starter Website:</strong> $3,500 (2-3 weeks)<br>• <strong>Pro Website:</strong> $6,000 (4-6 weeks)<br>• <strong>SEO Audit / Local SEO:</strong> $500 audit | $750-$3,000+/mo<br>• <strong>Managed Hosting:</strong> $25/mo+<br>• <strong>Custom Software / Apps:</strong> $10k-$200k+ (100% code ownership)."
+      },
+      {
+        keys: ["long", "timeline", "fast", "turnaround", "weeks", "months", "time", "deadline", "launch", "when"],
+        ans: "Typical project timelines:<br>• <strong>Starter Website:</strong> 2-3 weeks<br>• <strong>Professional Website:</strong> 4-6 weeks<br>• <strong>eCommerce / Custom Web:</strong> 6-12 weeks<br>• <strong>Mobile Apps & Custom Software:</strong> 3-8+ months depending on scope."
+      },
+      {
+        keys: ["payment", "plan", "finance", "installment", "deposit", "fixed", "billing", "invoice", "split"],
+        ans: "Yes! Flexible payment plans are available for qualifying web design projects, and we offer <strong>fixed-price quotes</strong> on well-defined custom software builds so there are never surprise hourly bills."
+      },
+      {
+        keys: ["own", "ownership", "ip", "source code", "lock", "control", "transfer", "proprietary", "license"],
+        ans: "You own <strong>100% of your website, design, domain, and custom source code</strong> once completed. Unlike SaaS platforms that rent you software forever, we build assets you own outright with zero vendor lock-in."
+      },
+      {
+        keys: ["contract", "cancel", "commitment", "month to month", "retainer", "locked"],
+        ans: "All of our SEO and Managed Hosting plans operate with <strong>no long-term lock-in contracts</strong>. We earn your business month after month with clear reporting and transparent results."
+      },
+      {
+        keys: ["edit", "update", "myself", "wordpress", "cms", "training", "change text", "easy to use", "dashboard"],
+        ans: "Yes! We build on user-friendly platforms like <strong>WordPress</strong> and include 1-on-1 training so your team can easily edit text, swap photos, and publish blog posts without needing a developer."
+      },
+      {
+        keys: ["shopify", "ecommerce", "magento", "woocommerce", "online store", "sell online", "cart", "checkout", "stripe", "inventory"],
+        ans: "We build high-converting online stores on <strong>Shopify, Magento, WooCommerce</strong>, and custom eCommerce platforms, complete with Stripe/PayPal checkout, shipping rules, and inventory sync."
+      },
+      {
+        keys: ["hipaa", "medical", "emr", "ehr", "healthcare", "clinic", "patient", "doctor", "dental", "compliance"],
+        ans: "We specialize in <strong>HIPAA-compliant custom EMRs and healthcare portals</strong> with encrypted data, audit trails, and secure hosting. For one Charlotte specialty clinic, our custom EMR saved <strong>$25,000/year</strong> in licensing fees and cut patient intake time by <strong>40%</strong>."
+      },
+      {
+        keys: ["hacked", "malware", "virus", "broken", "fix", "rescue", "down", "crash", "error", "emergency", "bug"],
+        ans: "We handle urgent <strong>Website Rescue, Malware Cleanup, and Site Recovery</strong>. Whether a previous developer left your site unfinished or WordPress is throwing critical errors, we stabilize, clean, and secure it fast."
+      },
+      {
+        keys: ["slow", "speed", "load", "performance", "core web vitals", "lag", "optimize"],
+        ans: "Slow websites lose visitors and Google rankings. We optimize Core Web Vitals, compress assets, configure caching/CDNs, and host on high-speed servers to make your site load fast on mobile and desktop."
+      },
+      {
+        keys: ["host", "hosting", "uptime", "backup", "ssl", "server", "maintenance", "support plan", "care plan", "guarantee"],
+        ans: "Our Managed Web Hosting & Care starts at <strong>$25/month</strong> and includes SSL encryption, automated daily backups, 24/7 security monitoring, software updates, a <strong>99.9% uptime guarantee</strong>, and a 30-day money-back guarantee."
+      },
+      {
+        keys: ["domain", "dns", "email", "spf", "dmarc", "spoof", "workspace", "outlook", "microsoft 365", "godaddy"],
+        ans: "We handle full <strong>Domain, DNS, and Business Email setup</strong> (Google Workspace & Microsoft 365), including SPF, DKIM, and DMARC records so your emails hit the inbox and scammers can't spoof your brand."
+      },
+      {
+        keys: ["seo", "google", "rank", "ranking", "search", "keywords", "traffic", "organic", "maps", "local seo", "audit"],
+        ans: "Our SEO services start with a <strong>$500 One-Time Comprehensive Audit</strong> or monthly plans from <strong>$750/mo</strong> (no long-term contracts). We optimize Google Business Profile, local keywords, and content, with initial movement typically visible in 30-60 days."
+      },
+      {
+        keys: ["ads", "ppc", "google ads", "facebook ads", "meta ads", "advertising", "leads", "campaign", "roas"],
+        ans: "We manage ROI-focused <strong>Google Search & Meta (Facebook/Instagram) Ad campaigns</strong> with full conversion tracking so you only pay to reach high-intent local or eCommerce buyers."
+      },
+      {
+        keys: ["ai", "chatbot", "automation", "gpt", "artificial intelligence", "agent", "workflow", "automate"],
+        ans: "Led by founder Vish Jaju (<strong>PMI-CPMAI</strong> certified in AI Project Management), we build practical <strong>AI customer support assistants, lead-scoping bots, and internal workflow automations</strong> tailored to small businesses."
+      },
+      {
+        keys: ["app", "mobile", "ios", "android", "iphone", "crm", "erp", "portal", "custom software", "database", "api", "integration"],
+        ans: "We architect custom <strong>iOS/Android mobile apps, CRMs, ERPs, client portals, and API integrations</strong> ($10k-$200k+) built around your exact workflow, with zero ongoing per-user software fees."
+      },
+      {
+        keys: ["redesign", "refresh", "outdated", "ugly", "old website", "mobile friendly", "responsive"],
+        ans: "Every website we build or redesign is 100% mobile-responsive, modern, ADA-conscious, and structured to convert visitors into phone calls and quote requests."
+      },
+      {
+        keys: ["copy", "content", "writing", "logo", "branding", "photos", "images"],
+        ans: "Need help with words or visuals? We assist with conversion-focused website copywriting, SEO blog content, and clean brand styling so you don't get stuck staring at a blank page."
+      },
+      {
+        keys: ["process", "how does it work", "steps", "start", "onboarding", "discovery"],
+        ans: "Our 4-step process is simple and jargon-free:<br>1. <strong>Plain-English Discovery</strong> (goals & fixed scope)<br>2. <strong>Design & Wireframe Preview</strong><br>3. <strong>Build, Testing & Security Hardening</strong><br>4. <strong>Launch & Hands-On Team Training</strong>."
+      },
+      {
+        keys: ["vish", "founder", "who", "experience", "years", "team", "pmp", "about", "reviews", "track record"],
+        ans: "One Brick Tech is led by <strong>Vish Jaju</strong> (18+ years of enterprise IT leadership, <strong>PMP & PMI-CPMAI</strong> certified). For 15+ years, we've helped Charlotte and nationwide businesses eliminate tech debt with plain-English execution."
+      },
+      {
+        keys: ["project management", "consulting", "stalled", "vendor", "turnaround", "rescue project"],
+        ans: "We offer senior <strong>IT Project Management Consulting</strong> to rescue stalled software builds, manage third-party vendors, and guide ERP or AI implementations on time and on budget."
+      },
+      {
+        keys: ["location", "where", "address", "huntersville", "charlotte", "nc", "north carolina", "remote", "nationwide", "local"],
+        ans: `Our office is at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC 28078</strong> (Lake Norman / Charlotte metro), and we work with clients both locally in person and nationwide across the U.S.`
+      },
+      {
+        keys: ["phone", "call", "contact", "email", "hours", "open", "talk", "human", "person", "consultation", "meeting"],
+        ans: `You can reach our team directly by calling <a href="${phoneHref()}" style="color:#F25C2A;font-weight:700;">${OBT_PHONE_DISPLAY}</a>, emailing <strong>info@onebricktech.com</strong>, or clicking a service below to send a quick project brief right here!`
+      },
+      {
+        keys: ["job", "hiring", "career", "internship", "work", "resume"],
+        ans: "Interested in working with One Brick Tech? Send your resume or portfolio note directly to <strong>info@onebricktech.com</strong> and our team will review it."
+      }
+    ];
+
+    function findBestFAQ(text) {
+      const clean = text.toLowerCase();
+      let bestMatch = null;
+      let highestScore = 0;
+
+      for (const item of OBT_FAQS) {
+        let score = 0;
+        for (const k of item.keys) {
+          if (clean.includes(k)) {
+            score += k.includes(" ") ? 3 : 1;
+          }
+        }
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = item.ans;
+        }
+      }
+      return bestMatch;
     }
 
     window.obtToggleChat = function() {
@@ -410,26 +540,9 @@
       input.value = "";
       document.querySelectorAll("#obt-widget-root .obt-options-wrap").forEach(e => e.remove());
       addUser(raw);
-      const l = raw.toLowerCase();
 
-      let reply = "Great question! Pick one of our core services below so I can recommend an exact package and timeline:";
-      if (l.includes("price") || l.includes("cost") || l.includes("much") || l.includes("quote")) {
-        reply = "Here are One Brick Tech's transparent starting ranges:<br>• <strong>Starter Website:</strong> $3,500 (2-3 weeks)<br>• <strong>Pro Website:</strong> $6,000 (4-6 weeks)<br>• <strong>Local SEO:</strong> $750-$3,000+/mo (no long-term contracts)<br>• <strong>Managed Hosting:</strong> $25/mo+<br>• <strong>Custom Software / EMR / Apps:</strong> $10k-$200k+ (you own the code 100%).";
-      } else if (l.includes("payment") || l.includes("plan") || l.includes("finance") || l.includes("fixed")) {
-        reply = "Yes! Payment plans are available for qualifying web design projects, and we offer <strong>fixed-price quotes</strong> on well-defined custom software builds so there are zero surprises.";
-      } else if (l.includes("edit") || l.includes("update") || l.includes("myself") || l.includes("wordpress")) {
-        reply = "Absolutely. We build on user-friendly platforms like <strong>WordPress</strong> and provide hands-on training so your team can easily update text, images, and pages without needing a developer.";
-      } else if (l.includes("shopify") || l.includes("ecommerce") || l.includes("magento") || l.includes("store")) {
-        reply = "Yes! We build high-conversion online stores using <strong>Shopify, Magento, WooCommerce</strong>, and custom eCommerce architectures with Stripe/PayPal and inventory sync.";
-      } else if (l.includes("hipaa") || l.includes("medical") || l.includes("emr") || l.includes("security")) {
-        reply = "We architect <strong>HIPAA-compliant healthcare software & custom EMRs</strong> with encrypted data, audit trails, and secure cloud hosting, and our clients own 100% of their code with zero monthly licensing fees.";
-      } else if (l.includes("host") || l.includes("uptime") || l.includes("backup") || l.includes("guarantee")) {
-        reply = "Our Managed Web Hosting starts at <strong>$25/month</strong> with automatic backups, security monitoring, a <strong>99.9% uptime guarantee</strong>, and a 30-day money-back guarantee on new hosting plans.";
-      } else if (l.includes("seo") || l.includes("google") || l.includes("rank")) {
-        reply = "We offer a <strong>$500 One-Time SEO Audit</strong> and monthly plans starting at <strong>$750/mo</strong> with no long-term contracts. Initial movement typically shows in 30-60 days!";
-      } else if (l.includes("location") || l.includes("where") || l.includes("phone") || l.includes("call") || l.includes("contact") || l.includes("charlotte")) {
-        reply = `We're based at <strong>9820 Northcross Center Ct, Ste 203, Huntersville, NC</strong> and serve clients across Charlotte and nationwide. Tap to call <a href="${phoneHref()}" style="color:#F25C2A;font-weight:700;">${OBT_PHONE_DISPLAY}</a> or email <strong>info@onebricktech.com</strong>.`;
-      }
+      const matched = findBestFAQ(raw);
+      const reply = matched || "I'm focused on One Brick Tech's web design, SEO, hosting, and custom software services. Pick a core area below to get an instant recommendation:";
 
       addBot(reply, [
         { label: "Build or Fix a Website", action: () => stepService("Web Design") },
@@ -518,8 +631,7 @@
             <input type="text" id="obtLeadName" placeholder="Your Name" />
             <input type="email" id="obtLeadEmail" placeholder="Email Address" />
             <input type="tel" id="obtLeadPhone" placeholder="Phone Number (Optional)" />
-            <!-- Anti-spam honeypot field (invisible to humans, catches bots) -->
-            <input type="text" id="obtWebsiteTrap" name="website_url" tabindex="-1" autocomplete="off" style="display:none !important;" />
+            <input type="text" id="obtWebsiteTrap" class="obt-hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Company Website URL" />
             <button class="obt-submit-btn" id="obtSubmitBtn" onclick="obtSendLead()">Send Brief to Vish</button>
           </div>
           <a href="${phoneHref()}" class="obt-call-btn">Or Call ${OBT_PHONE_DISPLAY}</a>
@@ -530,13 +642,6 @@
 
     window.obtSendLead = async function() {
       const trap = document.getElementById("obtWebsiteTrap");
-      if (trap && trap.value.trim() !== "") {
-        // Silently block automated spam bots without wasting Web3Forms quota
-        document.getElementById("obtLeadBox").style.display = "none";
-        document.getElementById("obtBriefRes").innerHTML = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready!</p>`;
-        return;
-      }
-
       const name = document.getElementById("obtLeadName").value.trim() || "Prospective Client";
       const email = document.getElementById("obtLeadEmail").value.trim() || "Not provided";
       const phone = document.getElementById("obtLeadPhone").value.trim() || "Not provided";
@@ -551,6 +656,12 @@ Phone:    ${phone}
 Industry: ${sel.industry}
 Service:  ${sel.service}
 Scope:    ${sel.detail}`;
+
+      if (trap && trap.value.trim() !== "") {
+        document.getElementById("obtLeadBox").style.display = "none";
+        document.getElementById("obtBriefRes").innerHTML = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready!</p>`;
+        return;
+      }
 
       let status = `<p style="margin-top:8px; font-weight:700; color:#15803D;">✓ Project Brief Ready!</p>`;
       const endpoint = ["https://", "api.", "web3forms", ".com/submit"].join("");
